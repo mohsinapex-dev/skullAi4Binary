@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skull AI - OTC Trading Intelligence</title>
+    <meta name="description" content="Skull AI - Deep OTC chart analysis & backtesting powered by TradoWix live data">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%80%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+    <!-- Matrix Rain Background -->
+    <canvas id="matrix-bg"></canvas>
+
+    <!-- Boot Screen -->
+    <div id="boot-screen" class="boot-screen">
+        <div class="boot-content">
+            <div class="skull-logo">💀</div>
+            <h1 class="boot-title glitch" data-text="SKULL AI">SKULL AI</h1>
+            <p class="boot-sub">OTC TRADING INTELLIGENCE SYSTEM</p>
+            <div class="boot-bar"><div class="boot-bar-fill" id="boot-bar-fill"></div></div>
+            <div class="boot-log" id="boot-log"></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="app hidden">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <span class="skull-mini">💀</span>
+                <span class="brand">SKULL<span class="brand-accent">AI</span></span>
+                <span class="status-dot" id="ws-status" title="Connection Status"></span>
+                <span class="status-text" id="ws-status-text">OFFLINE</span>
+            </div>
+            <div class="header-right">
+                <div class="clock" id="clock">--:--:--</div>
+                <button class="btn-icon" id="theme-toggle" title="Toggle Theme">◐</button>
+            </div>
+        </header>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Left Panel: Controls -->
+            <aside class="panel panel-left">
+                <div class="panel-section">
+                    <h3 class="panel-title"><span class="icon">⚡</span> Pair Selection</h3>
+                    <div class="search-box">
+                        <input type="text" id="pair-search" placeholder="Search pair..." class="input">
+                    </div>
+                    <div class="pair-filter">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="otc">OTC</button>
+                        <button class="filter-btn" data-filter="forex">Forex</button>
+                        <button class="filter-btn" data-filter="crypto">Crypto</button>
+                        <button class="filter-btn" data-filter="commodity">Commodity</button>
+                    </div>
+                    <div class="pair-list" id="pair-list"></div>
+                </div>
+
+                <div class="panel-section">
+                    <h3 class="panel-title"><span class="icon">⏱</span> Timeframe</h3>
+                    <div class="timeframe-grid" id="timeframe-grid">
+                        <button class="tf-btn" data-tf="5s">5s</button>
+                        <button class="tf-btn" data-tf="15s">15s</button>
+                        <button class="tf-btn" data-tf="30s">30s</button>
+                        <button class="tf-btn" data-tf="1m">1m</button>
+                        <button class="tf-btn active" data-tf="5m">5m</button>
+                        <button class="tf-btn" data-tf="15m">15m</button>
+                        <button class="tf-btn" data-tf="30m">30m</button>
+                        <button class="tf-btn" data-tf="1h">1h</button>
+                        <button class="tf-btn" data-tf="4h">4h</button>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3 class="panel-title"><span class="icon">🔧</span> Backtest</h3>
+                    <p class="hint">Select how far back to test the market</p>
+                    <div class="backtest-time-grid">
+                        <button class="bt-time-btn active" data-bt="5m">5m</button>
+                        <button class="bt-time-btn" data-bt="15m">15m</button>
+                        <button class="bt-time-btn" data-bt="30m">30m</button>
+                        <button class="bt-time-btn" data-bt="1h">1h</button>
+                        <button class="bt-time-btn" data-bt="2h">2h</button>
+                        <button class="bt-time-btn" data-bt="4h">4h</button>
+                    </div>
+                    <button class="btn btn-primary" id="btn-backtest">▶ Run Backtest</button>
+                    <div class="backtest-progress hidden" id="backtest-progress">
+                        <div class="progress-bar"><div class="progress-fill" id="bt-progress-fill"></div></div>
+                        <div class="progress-text" id="bt-progress-text">0%</div>
+                    </div>
+                    <div class="backtest-result hidden" id="backtest-result">
+                        <div class="bt-complete">✓ Backtest Complete</div>
+                        <div class="bt-ready">AI is ready for trade</div>
+                        <div class="bt-stats" id="bt-stats"></div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3 class="panel-title"><span class="icon">🚀</span> Live AI Analysis</h3>
+                    <button class="btn btn-live" id="btn-live" disabled>Start Live AI Analysis</button>
+                    <div class="live-signal hidden" id="live-signal">
+                        <div class="signal-label">SIGNAL</div>
+                        <div class="signal-value" id="signal-value">WAIT</div>
+                        <div class="signal-confidence" id="signal-confidence"></div>
+                        <div class="signal-time" id="signal-time"></div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Center: Chart -->
+            <main class="panel panel-center">
+                <div class="chart-header">
+                    <div class="chart-pair" id="chart-pair">EUR/USD (OTC)</div>
+                    <div class="chart-price" id="chart-price">--</div>
+                    <div class="chart-change" id="chart-change">--</div>
+                    <div class="chart-indicators" id="chart-indicators"></div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-canvas"></canvas>
+                    <div class="chart-overlay" id="chart-overlay">
+                        <div class="overlay-text">Select a pair to begin</div>
+                    </div>
+                </div>
+                <div class="chart-footer">
+                    <div class="indicator-toggle">
+                        <label><input type="checkbox" id="ind-ema" checked> EMA</label>
+                        <label><input type="checkbox" id="ind-rsi" checked> RSI</label>
+                        <label><input type="checkbox" id="ind-macd"> MACD</label>
+                        <label><input type="checkbox" id="ind-bb"> Bollinger</label>
+                        <label><input type="checkbox" id="ind-vwap"> VWAP</label>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Panel: AI Analysis -->
+            <aside class="panel panel-right">
+                <div class="panel-section">
+                    <h3 class="panel-title"><span class="icon">🧠</span> AI Analysis</h3>
+                    <div class="ai-status" id="ai-status">
+                        <div class="ai-idle">AI STANDBY</div>
+                        <div class="ai-hint">Run backtest to activate</div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3 class="panel-title"><span class="icon">📊</span> Market Structure</h3>
+                    <div class="market-structure" id="market-structure">
+                        <div class="ms-row"><span>Trend</span><span id="ms-trend">--</span></div>
+                        <div class="ms-row"><span>Momentum</span><span id="ms-momentum">--</span></div>
+                        <div class="ms-row"><span>Volatility</span><span id="ms-volatility">--</span></div>
+                        <div class="ms-row"><span>Volume</span><span id="ms-volume">--</span></div>
+                        <div class="ms-row"><span>RSI</span><span id="ms-rsi">--</span></div>
+                        <div class="ms-row"><span>EMA Cross</span><span id="ms-ema">--</span></div>
+                        <div class="ms-row"><span>Support</span><span id="ms-support">--</span></div>
+                        <div class="ms-row"><span>Resistance</span><span id="ms-resistance">--</span></div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3 class="panel-title"><span class="icon">📜</span> Signal Log</h3>
+                    <div class="signal-log" id="signal-log"></div>
+                </div>
+
+                <div class="panel-section">
+                    <h3 class="panel-title"><span class="icon">💾</span> Saved Strategies</h3>
+                    <div class="strategy-list" id="strategy-list">
+                        <div class="empty-state">No saved strategies yet</div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h4>💀 SKULL AI</h4>
+                    <p>Advanced OTC trading intelligence system. Deep market analysis, backtesting, and live AI signals powered by TradoWix data.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#" onclick="scrollToTop()">Back to Top</a></li>
+                        <li><a href="https://tradowix.com/trading" target="_blank">TradoWix Trading</a></li>
+                        <li><a href="#" id="link-clear-data">Clear Saved Data</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li>📧 support@skullai.trade</li>
+                        <li>💬 Telegram: @SkullAI</li>
+                        <li>🌐 www.skullai.trade</li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Disclaimer</h4>
+                    <p class="disclaimer">Trading involves risk. Skull AI provides analysis only, not financial advice. Always trade responsibly.</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 Skull AI — All Rights Reserved | Built for TradoWix OTC Markets</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/indicators.js"></script>
+    <script src="js/chart.js"></script>
+    <script src="js/websocket.js"></script>
+    <script src="js/backtest.js"></script>
+    <script src="js/ai.js"></script>
+    <script src="js/matrix.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
